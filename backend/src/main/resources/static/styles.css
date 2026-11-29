@@ -324,6 +324,30 @@ dialog button {
   padding: 12px 28px;
   font-weight: 800;
 }
+.ordered-card.adult-order {
+  background: #eef5ff !important;
+  border-color: #bdd3ef !important;
+}
+.ordered-card.kid-order {
+  background: #fff7d6 !important;
+  border-color: #ecd994 !important;
+}
+.ordered-card .ordered-custom-print {
+  background: #163a78 !important;
+  border: 0 !important;
+}
+.ordered-card .ordered-custom-name,
+.ordered-card .ordered-custom-number {
+  color: #fff !important;
+}
+.ordered-card .ordered-custom-print::after {
+  content: '';
+  width: 78%;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: #d7a84a;
+}
 @media (max-width: 800px) {
   .hero {
     grid-template-columns: 1fr;
