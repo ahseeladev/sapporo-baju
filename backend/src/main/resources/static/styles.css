@@ -274,6 +274,37 @@ dialog {
 dialog::backdrop {
   background: rgba(23, 32, 51, 0.55);
 }
+.celebration-piece {
+  position: fixed;
+  z-index: 1;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 0 8px currentColor;
+  animation: celebration-burst 2.28s ease-out forwards;
+}
+@keyframes celebration-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% + var(--burst-x)), calc(-50% + var(--burst-y))) rotate(360deg) scale(0.5);
+    opacity: 0;
+  }
+}
+.delete-emoji {
+  position: fixed;
+  z-index: 1000;
+  font-size: 56px;
+  line-height: 1;
+  pointer-events: none;
+}
 .success-icon {
   width: 64px;
   height: 64px;

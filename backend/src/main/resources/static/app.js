@@ -66,8 +66,43 @@ function updateCount() {
 
 document.querySelector('#addItem').addEventListener('click', () => addItem());
 
+function celebrateOrder() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dialog = document.querySelector('#successDialog');
+  const colors = ['#ff315b', '#ffcf44', '#4ee8c5', '#6aaaff', '#ffffff'];
+  const bursts = [[20, 25], [80, 28], [28, 68], [72, 65], [50, 18]];
+  const radius = Math.min(window.innerWidth, window.innerHeight) * 0.32;
+  bursts.forEach(([left, top], burstIndex) => {
+    for (let index = 0; index < 24; index++) {
+      const piece = document.createElement('span');
+      const angle = (index / 24) * Math.PI * 2;
+      const distance = radius * (0.65 + Math.random() * 0.35);
+      piece.className = 'celebration-piece';
+      piece.setAttribute('aria-hidden', 'true');
+      piece.style.left = `${left}%`;
+      piece.style.top = `${top}%`;
+      piece.style.backgroundColor = colors[(index + burstIndex) % colors.length];
+      piece.style.setProperty('--burst-x', `${Math.cos(angle) * distance}px`);
+      piece.style.setProperty('--burst-y', `${Math.sin(angle) * distance}px`);
+      piece.style.animationDelay = `${burstIndex * 0.18}s`;
+      piece.addEventListener('animationend', () => piece.remove(), {once: true});
+      dialog.appendChild(piece);
+    }
+  });
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  let audioContext = null;
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) {
+      audioContext = new AudioContext();
+      audioContext.resume().catch(() => {});
+    }
+  } catch (_error) {
+    audioContext = null;
+  }
   message.textContent = 'Submitting...';
   const rows = [...itemsContainer.querySelectorAll('.item-row')];
   const firstRow = rows[0];
@@ -124,15 +159,42 @@ form.addEventListener('submit', async event => {
     addItem();
     await loadOrderedList();
     document.querySelector('#successDialog').showModal();
+    celebrateOrder();
+    if (audioContext) {
+      try {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const start = audioContext.currentTime;
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(523.25, start);
+        oscillator.frequency.setValueAtTime(659.25, start + 0.15);
+        oscillator.frequency.setValueAtTime(783.99, start + 0.3);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.08, start + 0.04);
+        gain.gain.setValueAtTime(0.08, start + 0.38);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.7);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.onended = () => audioContext.close().catch(() => {});
+        oscillator.start(start);
+        oscillator.stop(start + 0.7);
+      } catch (_error) {
+        audioContext.close().catch(() => {});
+      }
+    }
     message.textContent = '';
 
     // Highlight the newest order
   } catch (error) {
+    if (audioContext && audioContext.state !== 'closed') audioContext.close().catch(() => {});
     message.textContent = error.message || 'The order could not be submitted';
   }
 });
 
 document.querySelector('#closeDialog').addEventListener('click', () => document.querySelector('#successDialog').close());
+document.querySelector('#successDialog').addEventListener('close', event => {
+  event.currentTarget.querySelectorAll('.celebration-piece').forEach(piece => piece.remove());
+});
 
 const slides = [...document.querySelectorAll('.design-slide')];
 const dots = [...document.querySelectorAll('.carousel-dot')];
@@ -331,6 +393,16 @@ function openEditDeleteModal(orderId) {
   const deleteButton = document.querySelector('#deleteOrderButton');
   deleteButton.onclick = async () => {
     if (!confirm('Delete this order?')) return;
+    let audioContext = null;
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) {
+        audioContext = new AudioContext();
+        audioContext.resume().catch(() => {});
+      }
+    } catch (_error) {
+      audioContext = null;
+    }
     try {
       const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/soft_delete_order`, {
         method: 'POST',
@@ -339,8 +411,52 @@ function openEditDeleteModal(orderId) {
       });
       if (!response.ok) throw new Error(await readResponseMessage(response));
       dialog.close();
+      if (audioContext) {
+        try {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const start = audioContext.currentTime;
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(440, start);
+          oscillator.frequency.exponentialRampToValueAtTime(220, start + 0.6);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.08, start + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.7);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.onended = () => audioContext.close().catch(() => {});
+          oscillator.start(start);
+          oscillator.stop(start + 0.7);
+        } catch (_error) {
+          audioContext.close().catch(() => {});
+        }
+      }
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const animation = card.animate([
+          {opacity: 1, transform: 'scale(1)'},
+          {opacity: 0, transform: 'translateY(-20px) scale(0.85)'}
+        ], {duration: 500, easing: 'ease-in', fill: 'forwards'});
+        const positions = [[15, 25], [50, 20], [85, 25], [30, 55], [70, 55], [15, 80], [50, 78], [85, 80]];
+        const emojiAnimations = positions.map(([left, top], index) => {
+          const emoji = document.createElement('span');
+          emoji.className = 'delete-emoji';
+          emoji.textContent = '\u{1F622}';
+          emoji.setAttribute('aria-hidden', 'true');
+          emoji.style.left = `${left}%`;
+          emoji.style.top = `${top}%`;
+          document.body.appendChild(emoji);
+          const emojiAnimation = emoji.animate([
+            {opacity: 0, transform: 'translate(-50%, -50%) scale(0.4)'},
+            {opacity: 1, transform: 'translate(-50%, -70%) scale(1.2)', offset: 0.3},
+            {opacity: 0, transform: 'translate(-50%, -150%) scale(1)'}
+          ], {duration: 2475, delay: index * 75, easing: 'ease-out', fill: 'both'});
+          return emojiAnimation.finished.catch(() => {}).then(() => emoji.remove());
+        });
+        await Promise.all([animation.finished.catch(() => {}), ...emojiAnimations]);
+      }
       await loadOrderedList();
     } catch (error) {
+      if (audioContext && audioContext.state !== 'closed') audioContext.close().catch(() => {});
       message.textContent = error.message || 'Failed to delete order';
       message.style.color = '#be123c';
     }
