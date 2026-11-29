@@ -139,6 +139,70 @@ body {
   font-size: 12px;
   font-weight: 800;
 }
+.size-chart-buttons,
+.size-prices {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.size-guide-button,
+.size-prices span {
+  width: 112px;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.size-chart-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.size-chart-buttons .size-guide-button {
+  width: auto;
+  min-width: 148px;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  padding: 0 16px;
+  justify-content: space-between;
+}
+.size-prices {
+  display: none;
+}
+.size-prices span {
+  border: 1px solid #dad9d4;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.size-prices span > span {
+  min-width: auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.size-prices span > strong {
+  margin: 0;
+  font-size: 12px;
+  color: var(--red);
+}
+.size-prices-label {
+  display: none;
+}
 .order-section {
   max-width: 1180px;
   margin: 0 auto 80px;
