@@ -22,10 +22,11 @@ function addItem(values = {}) {
   row.innerHTML = `
     <button type="button" class="remove-item" title="Remove shirt" aria-label="Remove shirt">×</button>
     <label>Name<input class="member-name" maxlength="100" value="${values.name || ''}" placeholder="Ordered by"></label>
-    <label>Size type<select class="size-category" required><option value="">Select</option><option value="Adult" ${values.sizeCategory === 'Adult' ? 'selected' : ''}>Adult</option><option value="Kid" ${values.sizeCategory === 'Kid' ? 'selected' : ''}>Kid</option></select></label>
+    <label>Size type<select class="size-category" required><option value="">Select</option><option value="Adult" ${values.sizeCategory === 'Adult' ? 'selected' : ''}>Adult (Unisex)</option><option value="Muslimah" ${values.sizeCategory === 'Muslimah' ? 'selected' : ''}>Adult (Muslimah)</option><option value="Kid" ${values.sizeCategory === 'Kid' ? 'selected' : ''}>Kids (Unisex)</option></select></label>
     <label>Size<select class="size" required></select></label>
-    <label>Custom display number<input class="shirt-number" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" value="${values.shirtNumber || ''}" placeholder="e.g.00 (2digits)"></label>
-    <label>Custom display name<input class="custom-name" type="text" maxlength="10" pattern="[A-Z0-9]{1,10}" value="${values.customName || ''}" placeholder="e.g. ALEESHA"></label>
+    <label class="sleeve-field">Sleeve type<select class="sleeve-type"><option value="">Select</option><option value="Short Sleeve">Short Sleeve</option><option value="Long Sleeve">Long Sleeve</option></select></label>
+    <label>Custom Number<input class="shirt-number" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" value="${values.shirtNumber || ''}" placeholder="e.g.00 (2digits)"></label>
+    <label>Custom Name<input class="custom-name" type="text" maxlength="10" pattern="[A-Z0-9]{1,10}" value="${values.customName || ''}" placeholder="e.g. ALEESHA"></label>
     <label>Memo<input class="item-memo" maxlength="255" value="${values.memo || ''}" placeholder="Order note"></label>`;
   row.querySelector('.remove-item').addEventListener('click', () => { if (itemsContainer.children.length > 1) { row.remove(); updateCount(); } });
   itemsContainer.appendChild(row);
@@ -34,7 +35,10 @@ function addItem(values = {}) {
   const customNameInput = row.querySelector('.custom-name');
   const sizeSelect = row.querySelector('.size');
   const sizeCategorySelect = row.querySelector('.size-category');
-  const adultSizes = ['XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','9XL','10XL'];
+  const sleeveField = row.querySelector('.sleeve-field');
+  const sleeveSelect = row.querySelector('.sleeve-type');
+  sleeveSelect.value = values.sleeveType || '';
+  const adultSizes = ['XS','S','M','L','L42','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','9XL','10XL'];
   const kidSizes = ['24','26','28','30','34','36'];
 
   function updateSizeOptions() {
@@ -42,8 +46,21 @@ function addItem(values = {}) {
     sizeSelect.innerHTML = '<option value="">Select</option>' + sizes.map(size => `<option ${values.size === size ? 'selected' : ''}>${size}</option>`).join('');
   }
 
-  sizeCategorySelect.addEventListener('change', updateSizeOptions);
+  function updateSleeveVisibility() {
+    const category = sizeCategorySelect.value;
+    const showSleeve = category === 'Adult' || category === 'Kid';
+    sizeSelect.disabled = !category;
+    sleeveSelect.disabled = !showSleeve;
+    sleeveSelect.required = showSleeve;
+    if (!showSleeve) sleeveSelect.value = '';
+  }
+
+  sizeCategorySelect.addEventListener('change', () => {
+    updateSizeOptions();
+    updateSleeveVisibility();
+  });
   updateSizeOptions();
+  updateSleeveVisibility();
 
   shirtNumberInput.addEventListener('input', () => {
     shirtNumberInput.value = shirtNumberInput.value.replace(/[^0-9]/g, '').slice(0, 2);
@@ -113,6 +130,7 @@ form.addEventListener('submit', async event => {
       name: row.querySelector('.member-name').value.trim(),
       sizeCategory: row.querySelector('.size-category').value,
       size: row.querySelector('.size').value,
+      sleeveType: row.querySelector('.sleeve-type').value,
       shirtNumber: row.querySelector('.shirt-number').value.trim(),
       customName: row.querySelector('.custom-name').value.trim(),
       memo: row.querySelector('.item-memo').value.trim()
@@ -130,6 +148,7 @@ form.addEventListener('submit', async event => {
         relationship: itemIndex === 0 ? 'Head' : 'Other',
         size_category: item.sizeCategory,
         size: item.size,
+        sleeve_type: item.sizeCategory === 'Adult' || item.sizeCategory === 'Kid' ? item.sleeveType : null,
         custom_display_number: item.shirtNumber || null,
         custom_display_name: item.customName || null,
         memo: item.memo || payload.memo || null,
@@ -254,7 +273,7 @@ async function loadOrderedList() {
   if (!grid) return;
 
   try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/ordered_shirt_list?select=order_id,name,parent_order_id,size_category,size,custom_display_number,custom_display_name,relationship,created_at&order=created_at.desc`, {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/ordered_shirt_list?select=order_id,name,parent_order_id,size_category,size,sleeve_type,custom_display_number,custom_display_name,relationship,created_at&order=created_at.desc`, {
       headers: SUPABASE_HEADERS
     });
     if (!response.ok) throw new Error(await response.text());
@@ -262,13 +281,13 @@ async function loadOrderedList() {
 
     count.textContent = `${orders.length} ${orders.length === 1 ? 'order' : 'orders'}`;
     grid.innerHTML = orders.map((order, index) => `
-      <article class="ordered-card ${String(order.size_category).toLowerCase() === 'kid' ? 'kid-order' : 'adult-order'} ${String(order.order_id) === newestOrderId ? 'new-order-card' : ''}" data-order-id="${escapeHtml(order.order_id)}" data-parent-id="${escapeHtml(order.parent_order_id || '')}" data-name="${escapeHtml(order.name)}" data-size-category="${escapeHtml(order.size_category)}" data-size="${escapeHtml(order.size)}" data-display-number="${escapeHtml(order.custom_display_number || '')}" data-display-name="${escapeHtml(order.custom_display_name || '')}">
+      <article class="ordered-card ${String(order.size_category).toLowerCase() === 'kid' ? 'kid-order' : 'adult-order'} ${String(order.order_id) === newestOrderId ? 'new-order-card' : ''}" data-order-id="${escapeHtml(order.order_id)}" data-parent-id="${escapeHtml(order.parent_order_id || '')}" data-name="${escapeHtml(order.name)}" data-size-category="${escapeHtml(order.size_category)}" data-size="${escapeHtml(order.size)}" data-sleeve-type="${escapeHtml(order.sleeve_type || '')}" data-display-number="${escapeHtml(order.custom_display_number || '')}" data-display-name="${escapeHtml(order.custom_display_name || '')}">
         ${String(order.order_id) === newestOrderId ? '<span class="new-order-badge">NEW</span>' : ''}
         <div class="ordered-card-display">
           <dl class="ordered-card-details">
-            <div><dt>Size</dt><dd>${escapeHtml(order.size_category)} · ${escapeHtml(order.size)}</dd></div>
             <div><dt>Ordered By</dt><dd>${escapeHtml(order.name)}</dd></div>
-            <div><dt>Ordered Date</dt><dd>${order.created_at ? escapeHtml(new Date(order.created_at).toLocaleDateString()) : '-'}</dd></div>
+            <div><dt>Order Date</dt><dd>${order.created_at ? escapeHtml(new Date(order.created_at).toLocaleDateString()) : '-'}</dd></div>
+            <div><dt>Order Details</dt><dd>${escapeHtml([order.size_category, order.size, order.sleeve_type].filter(Boolean).join('・'))}</dd></div>
           </dl>
           <div class="ordered-custom-print" aria-label="Custom shirt print">
             <span class="ordered-custom-name">${escapeHtml(order.custom_display_name || '-')}</span>
@@ -309,6 +328,8 @@ function openEditDeleteModal(orderId) {
   const message = document.querySelector('#editOrderMessage');
   const sizeCategory = document.querySelector('#editOrderSizeCategory');
   const sizeSelect = document.querySelector('#editOrderSize');
+  const sleeveField = document.querySelector('#editOrderSleeveField');
+  const sleeveSelect = document.querySelector('#editOrderSleeveType');
   const card = document.querySelector(`.ordered-card[data-order-id="${CSS.escape(orderId)}"]`);
 
   codeInput.value = '';
@@ -321,20 +342,32 @@ function openEditDeleteModal(orderId) {
   const name = card.dataset.name || '';
   const sizeCategoryValue = card.dataset.sizeCategory || 'Adult';
   const sizeValue = card.dataset.size || '';
+  const sleeveValue = card.dataset.sleeveType || '';
+  sleeveSelect.value = sleeveValue;
   document.querySelector('#editOrderName').value = name;
   sizeCategory.value = sizeCategoryValue;
   document.querySelector('#editOrderNumber').value = card.dataset.displayNumber;
   document.querySelector('#editOrderDisplayName').value = card.dataset.displayName;
   document.querySelector('#editOrderMemo').value = '';
 
-  const adultSizes = ['XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','9XL','10XL'];
+  const adultSizes = ['XS','S','M','L','L42','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','9XL','10XL'];
   const kidSizes = ['24','26','28','30','34','36'];
   function updateSizeOptions() {
     const sizes = sizeCategory.value === 'Kid' ? kidSizes : adultSizes;
     sizeSelect.innerHTML = sizes.map(size => `<option ${size === (sizeValue || '') ? 'selected' : ''}>${size}</option>`).join('');
   }
-  sizeCategory.onchange = updateSizeOptions;
+  function updateSleeveVisibility() {
+    const showSleeve = sizeCategory.value === 'Adult' || sizeCategory.value === 'Kid';
+    sleeveField.hidden = !showSleeve;
+    sleeveSelect.required = showSleeve;
+    if (!showSleeve) sleeveSelect.value = '';
+  }
+  sizeCategory.onchange = () => {
+    updateSizeOptions();
+    updateSleeveVisibility();
+  };
   updateSizeOptions();
+  updateSleeveVisibility();
 
   dialog.showModal();
 
@@ -375,6 +408,7 @@ function openEditDeleteModal(orderId) {
           name: document.querySelector('#editOrderName').value.trim(),
           size_category: sizeCategory.value,
           size: sizeSelect.value,
+          sleeve_type: sizeCategory.value === 'Adult' || sizeCategory.value === 'Kid' ? sleeveSelect.value : null,
           custom_display_number: document.querySelector('#editOrderNumber').value.trim() || null,
           custom_display_name: document.querySelector('#editOrderDisplayName').value.trim().toUpperCase() || null,
           memo: document.querySelector('#editOrderMemo').value.trim() || null

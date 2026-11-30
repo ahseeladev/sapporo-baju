@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sapporo Community Shirt Pre-order</title>
   <link rel="stylesheet" href="styles.css?v=26">
-  <link rel="stylesheet" href="form-polish.css?v=33">
+  <link rel="stylesheet" href="form-polish.css?v=36">
 </head>
 <body>
   <header class="topbar"><div class="brand"><span class="brand-mark">S</span><span>Malaysian in SAPPORO</span></div><a href="#order-form">Pre-order</a></header>
@@ -37,8 +37,9 @@
         <div class="size-guide">
           <strong>Available sizes &amp; Price</strong>
           <div class="size-chart-buttons">
-            <button type="button" class="size-guide-button" data-chart="assets/size_adult.jpg">Adult · <span style="color: red;">¥2,000</span>  <span>↗</span></button>
-            <button type="button" class="size-guide-button" data-chart="assets/size_kids.jpg">Kids · <span style="color: red;">¥1,500</span>  <span>↗</span></button>
+            <button type="button" class="size-guide-button" data-chart="assets/sizechart_adult.jpg">Adult (Unisex)· <span style="color: red;">¥2,000</span>  <span>↗</span></button>
+            <button type="button" class="size-guide-button" data-chart="assets/sizechart_muslimah.jpg">Adult (Muslimah)· <span style="color: red;">¥2,000</span>  <span>↗</span></button>
+            <button type="button" class="size-guide-button" data-chart="assets/sizechart_kids.jpg">Kids (Unisex)· <span style="color: red;">¥1,500</span>  <span>↗</span></button>
           </div>
         </div>
       </div>
@@ -68,8 +69,7 @@
   <dialog id="successDialog"><div class="success-icon">✓</div><h2>Pre-order submitted!</h2><p>Your shirt details have been recorded.</p><button type="button" id="closeDialog">Done</button></dialog>
   <dialog id="sizeGuideDialog" class="size-guide-dialog">
     <button type="button" class="dialog-close" id="closeSizeGuide" aria-label="Close size chart">×</button>
-    <h2>Size chart</h2>
-    <img id="sizeGuideImage" src="assets/size_adult.jpg" alt="Shirt size chart">
+    <img id="sizeGuideImage" src="assets/sizechart_adult.jpg" alt="Shirt size chart">
   </dialog>
   <dialog id="orderEditDialog" class="order-edit-dialog">
     <button type="button" class="dialog-close" id="closeOrderEdit" aria-label="Close edit order">×</button>
@@ -85,8 +85,9 @@
     <form id="orderEditForm" hidden>
       <div class="order-edit-grid">
         <label>Name<input id="editOrderName" maxlength="100"></label>
-        <label>Size type<select id="editOrderSizeCategory"><option>Adult</option><option>Kid</option></select></label>
+        <label>Size type<select id="editOrderSizeCategory"><option value="Adult">Adult (Unisex)</option><option value="Muslimah">Adult (Muslimah)</option><option value="Kid">Kids (Unisex)</option></select></label>
         <label>Size<select id="editOrderSize"></select></label>
+        <label id="editOrderSleeveField" class="edit-sleeve-field" hidden>Sleeve type<select id="editOrderSleeveType"><option value="">Select</option><option value="Short Sleeve">Short Sleeve</option><option value="Long Sleeve">Long Sleeve</option></select></label>
         <label>Display number<input id="editOrderNumber" inputmode="numeric" maxlength="30"></label>
         <label>Display name<input id="editOrderDisplayName" maxlength="50" style="text-transform:uppercase"></label>
         <label>Memo<input id="editOrderMemo" maxlength="255"></label>
@@ -98,6 +99,6 @@
       </div>
     </form>
   </dialog>
-  <script src="app.js?v=45"></script>
+  <script src="app.js?v=51"></script>
 </body>
 </html>

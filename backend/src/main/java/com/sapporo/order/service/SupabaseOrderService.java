@@ -41,6 +41,7 @@ public class SupabaseOrderService {
         row.put("relationship", order.getRelationship());
         row.put("size_category", order.getSizeCategory());
         row.put("size", order.getSize());
+        row.put("sleeve_type", order.getSleeveType());
         row.put("custom_display_number", blankToNull(order.getCustomDisplayNumber()));
         row.put("custom_display_name", blankToNull(order.getCustomDisplayName()));
         row.put("memo", blankToNull(order.getMemo()));
@@ -108,7 +109,7 @@ public class SupabaseOrderService {
         String publicKey = publishableKey.isBlank() ? secretKey : publishableKey;
 
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create(supabaseUrl + "/rest/v1/ordered_shirt_list?select=order_id,name,parent_order_id,size_category,size,custom_display_number,custom_display_name,relationship,created_at&order=created_at.desc"))
+            .uri(URI.create(supabaseUrl + "/rest/v1/ordered_shirt_list?select=order_id,name,parent_order_id,size_category,size,sleeve_type,custom_display_number,custom_display_name,relationship,created_at&order=created_at.desc"))
             .header("apikey", publicKey)
             .header("Authorization", "Bearer " + publicKey)
             .GET()
@@ -162,6 +163,7 @@ public class SupabaseOrderService {
         changes.put("name", order.getName());
         changes.put("size_category", order.getSizeCategory());
         changes.put("size", order.getSize());
+        changes.put("sleeve_type", order.getSleeveType());
         changes.put("custom_display_number", blankToNull(order.getCustomDisplayNumber()));
         changes.put("custom_display_name", blankToNull(order.getCustomDisplayName()));
         changes.put("memo", blankToNull(order.getMemo()));
@@ -209,6 +211,7 @@ public class SupabaseOrderService {
         changes.put("name", order.getName());
         changes.put("size_category", order.getSizeCategory());
         changes.put("size", order.getSize());
+        changes.put("sleeve_type", order.getSleeveType());
         changes.put("custom_display_number", blankToNull(order.getCustomDisplayNumber()));
         changes.put("custom_display_name", blankToNull(order.getCustomDisplayName()));
         changes.put("memo", blankToNull(order.getMemo()));
@@ -255,6 +258,7 @@ public class SupabaseOrderService {
         order.setRelationship(stringValue(row.get("relationship")));
         order.setSizeCategory(stringValue(row.get("size_category")));
         order.setSize(stringValue(row.get("size")));
+        order.setSleeveType(stringValue(row.get("sleeve_type")));
         order.setCustomDisplayNumber(stringValue(row.get("custom_display_number")));
         order.setCustomDisplayName(stringValue(row.get("custom_display_name")));
         order.setMemo(stringValue(row.get("memo")));
@@ -332,6 +336,7 @@ public class SupabaseOrderService {
         changes.put("name", order.getName());
         changes.put("size_category", order.getSizeCategory());
         changes.put("size", order.getSize());
+        changes.put("sleeve_type", order.getSleeveType());
         changes.put("custom_display_number", blankToNull(order.getCustomDisplayNumber()));
         changes.put("custom_display_name", blankToNull(order.getCustomDisplayName()));
         changes.put("memo", blankToNull(order.getMemo()));

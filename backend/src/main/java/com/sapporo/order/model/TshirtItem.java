@@ -9,6 +9,7 @@ public class TshirtItem {
     @NotBlank
     private String size;
 
+    private String sleeveType;
     private String shirtNumber;
     private String name;
     private String customName;
@@ -21,6 +22,8 @@ public class TshirtItem {
     public void setSizeCategory(String sizeCategory) { this.sizeCategory = sizeCategory; }
     public String getSize() { return size; }
     public void setSize(String size) { this.size = size; }
+    public String getSleeveType() { return sleeveType; }
+    public void setSleeveType(String sleeveType) { this.sleeveType = sleeveType; }
     public String getShirtNumber() { return shirtNumber; }
     public void setShirtNumber(String shirtNumber) { this.shirtNumber = shirtNumber; }
     public String getName() { return name; }

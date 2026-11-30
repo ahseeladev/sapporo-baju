@@ -39,6 +39,7 @@ public class OrderController {
                 row.setRelationship(itemIndex == 0 ? "Head" : "Other");
                 row.setSizeCategory(item.getSizeCategory());
                 row.setSize(item.getSize());
+                row.setSleeveType(item.getSleeveType());
                 row.setCustomDisplayNumber(item.getShirtNumber());
                 row.setCustomDisplayName(item.getCustomName());
                 row.setMemo(item.getMemo() == null ? request.getMemo() : item.getMemo());
@@ -83,7 +84,7 @@ public class OrderController {
     @GetMapping("/export.csv")
     public ResponseEntity<String> exportCsv() {
         try {
-            StringBuilder csv = new StringBuilder("Order ID,Name,Parent Order ID,Relationship,Size Category,Size,Custom Display Number,Custom Display Name,Memo,Created At\n");
+            StringBuilder csv = new StringBuilder("Order ID,Name,Parent Order ID,Relationship,Size Category,Size,Sleeve Type,Custom Display Number,Custom Display Name,Memo,Created At\n");
             for (OrderRequest order : service.findAll()) {
                 csv.append(order.getOrderId()).append(',')
                     .append(csvValue(order.getName())).append(',')
@@ -91,6 +92,7 @@ public class OrderController {
                     .append(csvValue(order.getRelationship())).append(',')
                     .append(csvValue(order.getSizeCategory())).append(',')
                     .append(csvValue(order.getSize())).append(',')
+                    .append(csvValue(order.getSleeveType())).append(',')
                     .append(csvValue(order.getCustomDisplayNumber())).append(',')
                     .append(csvValue(order.getCustomDisplayName())).append(',')
                     .append(csvValue(order.getMemo())).append(',')

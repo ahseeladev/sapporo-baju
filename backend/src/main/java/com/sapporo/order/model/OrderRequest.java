@@ -36,6 +36,8 @@ public class OrderRequest {
     @Size(max = 20)
     private String size;
 
+    private String sleeveType;
+
     public Long getOrderId() { return orderId; }
     public void setOrderId(Long orderId) { this.orderId = orderId; }
     public String getName() { return name; }
@@ -60,4 +62,6 @@ public class OrderRequest {
     public void setSizeCategory(String sizeCategory) { this.sizeCategory = sizeCategory; }
     public String getSize() { return size; }
     public void setSize(String size) { this.size = size; }
+    public String getSleeveType() { return sleeveType; }
+    public void setSleeveType(String sleeveType) { this.sleeveType = sleeveType; }
 }
