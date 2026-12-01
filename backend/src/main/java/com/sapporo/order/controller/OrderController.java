@@ -99,7 +99,7 @@ public class OrderController {
                     .append(order.getCreatedAt()).append('\n');
             }
             return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=shirt-orders.csv")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=SapporoCommunity-shirt-orders.csv")
                 .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
                 .body(csv.toString());
         } catch (Exception exception) {

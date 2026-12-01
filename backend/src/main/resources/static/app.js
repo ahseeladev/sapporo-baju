@@ -303,14 +303,27 @@ document.querySelector('#exportOrdersButton').addEventListener('click', async ev
     } while (orders.length < total);
 
     const columns = [
-      ['Order ID', 'order_id'], ['Name', 'name'], ['Parent Order ID', 'parent_order_id'],
-      ['Relationship', 'relationship'], ['Size Type', 'size_category'], ['Size', 'size'],
-      ['Sleeve Type', 'sleeve_type'], ['Custom Number', 'custom_display_number'],
-      ['Custom Name', 'custom_display_name'], ['Memo', 'memo'], ['Created At', 'created_at']
+      ['No.', null], ['Ordered By', 'name'], ['Size Type', 'size_category'], ['Size', 'size'],
+      ['Sleeve Type', 'sleeve_type'], ['Custom Name', 'custom_display_name'],
+      ['Cstom Number', 'custom_display_number'], ['Memo', 'memo'], ['Created At', 'created_at']
     ];
-    const rows = [columns.map(([label]) => label), ...orders.map(order =>
-      columns.map(([, key]) => order[key] == null ? '' : String(order[key]))
-    )];
+    const rows = [columns.map(([label]) => label), ...orders.map((order, index) => {
+      const formatDate = (dateString) => {
+        const date = new Date(dateString);
+        const yy = String(date.getFullYear()).slice(-2);
+        const mm = String(date.getMonth() + 1).padStart(2, '0');
+        const dd = String(date.getDate()).padStart(2, '0');
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mins = String(date.getMinutes()).padStart(2, '0');
+        const ss = String(date.getSeconds()).padStart(2, '0');
+        return `${yy}-${mm}-${dd} ${hh}:${mins}:${ss}`;
+      };
+      return columns.map(([, key]) => {
+        if (key === null) return index + 1;
+        if (key === 'created_at') return formatDate(order[key]);
+        return order[key] == null ? '' : String(order[key]);
+      });
+    })];
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Orders');
     XLSX.writeFile(workbook, 'shirt-orders.xlsx');
