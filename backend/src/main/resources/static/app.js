@@ -345,7 +345,7 @@ document.querySelector('#exportOrdersButton').addEventListener('click', async ev
     })];
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Orders');
-    XLSX.writeFile(workbook, 'shirt-orders.xlsx');
+    XLSX.writeFile(workbook, 'SapporoCommunity-shirt-orders.xlsx');
   } catch (error) {
     status.textContent = `Export failed: ${error.message}`;
   } finally {
