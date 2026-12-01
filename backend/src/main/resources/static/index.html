@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sapporo Community Shirt Pre-order</title>
-  <link rel="stylesheet" href="styles.css?v=26">
+  <link rel="stylesheet" href="styles.css?v=27">
   <link rel="stylesheet" href="form-polish.css?v=39">
 </head>
 <body>
@@ -49,9 +49,8 @@
       <div class="section-heading"><div><p>YOUR DETAILS</p><h2>Place a pre-order</h2></div><span id="item-count">1 shirt</span></div>
       <form id="orderForm">
         <div class="items-header"><span>Shirt details</span><button type="button" id="addItem" class="add-button">+ Add another shirt</button></div>
-        <p>All shirt details are required except memo. Sleeve type applies to Adult (Unisex) and Kids.</p>
         <div id="items"></div>
-        <button type="submit" class="submit-button">Submit pre-order <span>→</span></button>
+        <button type="submit" class="submit-button" disabled>Submit pre-order <span>→</span></button>
         <p id="message" role="status"></p>
       </form>
     </section>
@@ -59,8 +58,14 @@
     <section id="ordered-list" class="order-section ordered-list-section">
       <div class="section-heading">
         <div><p>COMMUNITY ORDERS</p><h2>Ordered list</h2></div>
-        <span id="ordered-count">0 orders</span>
+        <div class="ordered-list-actions">
+          <span id="ordered-count">0 orders</span>
+          <button type="button" id="exportOrdersButton" class="export-orders-button" aria-label="Export orders to Excel" title="Export orders to Excel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 17v3h14v-3"/></svg>
+          </button>
+        </div>
       </div>
+      <p id="exportOrdersMessage" class="export-orders-message" role="status"></p>
       <div class="ordered-grid" id="orderedGrid">
         <p class="ordered-loading">Loading orders...</p>
       </div>
@@ -77,8 +82,7 @@
     <h2>Edit / delete order</h2>
     <div class="order-edit-code-step">
       <div class="private-code-field">
-        <label>Private code<input id="editCodeInput" type="text" placeholder="NAME_NUMBER" autocomplete="off"></label>
-        <small>Format: <strong>CUSTOMNAME_CUSTOMNUMBER</strong><br>Example: <strong>ALEESHA_24</strong></small>
+        <label>Write below to Edit<input id="editCodeInput" type="text" placeholder="NAME_NUMBER" autocomplete="off"></label>
         <p id="editCodeMessage" class="edit-code-message"></p>
       </div>
       <button type="button" id="unlockOrderButton" class="unlock-order-button">Unlock</button>
@@ -108,6 +112,7 @@
       <button type="submit" value="delete" class="delete-order-button">Delete order</button>
     </form>
   </dialog>
-  <script src="app.js?v=53"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+  <script src="app.js?v=54"></script>
 </body>
 </html>

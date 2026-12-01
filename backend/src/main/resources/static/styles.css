@@ -229,13 +229,50 @@ body {
   font-family: Georgia, serif;
   font-size: 38px;
 }
-.section-heading > span {
+.section-heading > span,
+.ordered-list-actions #ordered-count {
   background: #fff1f3;
   color: #be123c;
   border-radius: 999px;
   padding: 9px 14px;
   font-size: 12px;
   font-weight: 800;
+}
+.ordered-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.export-orders-button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.export-orders-button:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+.export-orders-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.export-orders-button svg {
+  width: 20px;
+  height: 20px;
+}
+.export-orders-message {
+  margin: 10px 0 0;
+  color: #be123c;
+  font-size: 13px;
+}
+.export-orders-message:empty {
+  display: none;
 }
 #item-count {
   white-space: nowrap;

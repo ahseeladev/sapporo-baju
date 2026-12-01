@@ -58,17 +58,20 @@ function addItem(values = {}) {
   sizeCategorySelect.addEventListener('change', () => {
     updateSizeOptions();
     updateSleeveVisibility();
+    updateSubmitButtonState();
   });
-  updateSizeOptions();
-  updateSleeveVisibility();
-
+  sizeSelect.addEventListener('change', updateSubmitButtonState);
+  sleeveSelect.addEventListener('change', updateSubmitButtonState);
   shirtNumberInput.addEventListener('input', () => {
     shirtNumberInput.value = shirtNumberInput.value.replace(/[^0-9]/g, '').slice(0, 2);
+    updateSubmitButtonState();
   });
-
   customNameInput.addEventListener('input', () => {
     customNameInput.value = customNameInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    updateSubmitButtonState();
   });
+  row.querySelector('.member-name').addEventListener('input', updateSubmitButtonState);
+  row.querySelector('.item-memo').addEventListener('input', updateSubmitButtonState);
 
   updateCount();
 }
@@ -79,6 +82,12 @@ function updateCount() {
   [...itemsContainer.children].forEach((row, index) => {
     row.dataset.shirt = index + 1;
   });
+  updateSubmitButtonState();
+}
+
+function updateSubmitButtonState() {
+  const submitButton = document.querySelector('.submit-button');
+  submitButton.disabled = !form.checkValidity();
 }
 
 document.querySelector('#addItem').addEventListener('click', () => addItem());
@@ -266,6 +275,51 @@ carouselTrack?.addEventListener('click', event => {
 });
 
 addItem();
+
+document.querySelector('#exportOrdersButton').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  const status = document.querySelector('#exportOrdersMessage');
+  button.disabled = true;
+  status.textContent = '';
+  try {
+    if (!window.XLSX) throw new Error('Excel export is unavailable. Please check your connection and try again.');
+    const orders = [];
+    const pageSize = 500;
+    let total;
+    do {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/orders?delete_flag=eq.false&select=order_id,name,parent_order_id,relationship,size_category,size,sleeve_type,custom_display_number,custom_display_name,memo,created_at&order=created_at.desc,order_id.desc&limit=${pageSize}&offset=${orders.length}`, {
+        headers: {...SUPABASE_HEADERS, Prefer: 'count=exact'}
+      });
+      if (!response.ok) throw new Error(await readResponseMessage(response));
+      const range = response.headers.get('Content-Range');
+      const count = range && range.match(/\/(\d+)$/);
+      if (!count) throw new Error('Could not determine the total number of orders.');
+      total = Number(count[1]);
+      const page = await response.json();
+      if (!Array.isArray(page) || (!page.length && orders.length < total)) {
+        throw new Error('Could not load all orders for export.');
+      }
+      orders.push(...page);
+    } while (orders.length < total);
+
+    const columns = [
+      ['Order ID', 'order_id'], ['Name', 'name'], ['Parent Order ID', 'parent_order_id'],
+      ['Relationship', 'relationship'], ['Size Type', 'size_category'], ['Size', 'size'],
+      ['Sleeve Type', 'sleeve_type'], ['Custom Number', 'custom_display_number'],
+      ['Custom Name', 'custom_display_name'], ['Memo', 'memo'], ['Created At', 'created_at']
+    ];
+    const rows = [columns.map(([label]) => label), ...orders.map(order =>
+      columns.map(([, key]) => order[key] == null ? '' : String(order[key]))
+    )];
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Orders');
+    XLSX.writeFile(workbook, 'shirt-orders.xlsx');
+  } catch (error) {
+    status.textContent = `Export failed: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 async function loadOrderedList() {
   const grid = document.querySelector('#orderedGrid');
