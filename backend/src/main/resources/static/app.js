@@ -503,7 +503,7 @@ function openEditDeleteModal(orderId) {
     message.className = 'edit-order-message';
     if (!token) {
       const codeMessage = document.querySelector('#editCodeMessage');
-      codeMessage.textContent = 'Enter your private code in NAME_NUMBER format';
+      codeMessage.textContent = 'Enter your NAME_NUMBER to edit.';
       codeMessage.style.color = '#be123c';
       return;
     }
