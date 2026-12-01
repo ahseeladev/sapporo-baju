@@ -276,82 +276,123 @@ carouselTrack?.addEventListener('click', event => {
 
 addItem();
 
-document.querySelector('#exportOrdersButton').addEventListener('click', async event => {
-  const passwordDialog = document.querySelector('#exportPasswordDialog');
-  const passwordInput = document.querySelector('#exportPassword');
-  const EXPORT_PASSWORD = '1234';
+const exportButton = document.querySelector('#exportOrdersButton');
+if (!exportButton) {
+  console.error('Export button not found in DOM');
+} else {
+  exportButton.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    const passwordDialog = document.querySelector('#exportPasswordDialog');
+    const passwordForm = document.querySelector('.export-password-form');
+    const passwordInput = document.querySelector('#exportPassword');
+    const passwordError = document.querySelector('#exportPasswordError');
+    const EXPORT_PASSWORD = '1234';
 
-  passwordInput.value = '';
-  const dialogResult = await new Promise(resolve => {
-    passwordDialog.addEventListener('close', () => resolve(passwordDialog.returnValue), { once: true });
-    passwordDialog.showModal();
-  });
-
-  if (dialogResult !== 'confirm') {
-    return;
-  }
-
-  if (passwordInput.value !== EXPORT_PASSWORD) {
-    document.querySelector('#exportOrdersMessage').textContent = 'Invalid password. Export cancelled.';
-    return;
-  }
-
-  const button = event.currentTarget;
-  const status = document.querySelector('#exportOrdersMessage');
-  button.disabled = true;
-  status.textContent = '';
-  try {
-    if (!window.XLSX) throw new Error('Excel export is unavailable. Please check your connection and try again.');
-    const orders = [];
-    const pageSize = 500;
-    let total;
-    do {
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/orders?delete_flag=eq.false&select=order_id,name,parent_order_id,relationship,size_category,size,sleeve_type,custom_display_number,custom_display_name,memo,created_at&order=created_at.desc,order_id.desc&limit=${pageSize}&offset=${orders.length}`, {
-        headers: {...SUPABASE_HEADERS, Prefer: 'count=exact'}
+    let isValid = false;
+    
+    while (!isValid) {
+      passwordInput.value = '';
+      passwordError.style.display = 'none';
+      passwordError.textContent = '';
+      
+      const dialogResult = await new Promise(resolve => {
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          
+          if (passwordInput.value !== EXPORT_PASSWORD) {
+            passwordError.textContent = 'Invalid password. Please try again.';
+            passwordError.style.display = 'block';
+            return;
+          }
+          
+          passwordForm.removeEventListener('submit', handleSubmit);
+          passwordDialog.close('confirm');
+        };
+        
+        const handleCancel = (e) => {
+          if (e.target.value === 'cancel') {
+            e.preventDefault();
+            passwordForm.removeEventListener('submit', handleSubmit);
+            passwordDialog.close('cancel');
+          }
+        };
+        
+        const handleClose = () => {
+          passwordForm.removeEventListener('submit', handleSubmit);
+          passwordForm.removeEventListener('click', handleCancel);
+          passwordDialog.removeEventListener('close', handleClose);
+          resolve(passwordDialog.returnValue);
+        };
+        
+        passwordForm.addEventListener('submit', handleSubmit);
+        passwordForm.addEventListener('click', handleCancel);
+        passwordDialog.addEventListener('close', handleClose);
+        passwordDialog.showModal();
       });
-      if (!response.ok) throw new Error(await readResponseMessage(response));
-      const range = response.headers.get('Content-Range');
-      const count = range && range.match(/\/(\d+)$/);
-      if (!count) throw new Error('Could not determine the total number of orders.');
-      total = Number(count[1]);
-      const page = await response.json();
-      if (!Array.isArray(page) || (!page.length && orders.length < total)) {
-        throw new Error('Could not load all orders for export.');
+
+      if (dialogResult !== 'confirm') {
+        return;
       }
-      orders.push(...page);
-    } while (orders.length < total);
+      
+      isValid = true;
+    }
 
-    const columns = [
-      ['No.', null], ['Ordered By', 'name'], ['Size Type', 'size_category'], ['Size', 'size'],
-      ['Sleeve Type', 'sleeve_type'], ['Custom Name', 'custom_display_name'],
-      ['Cstom Number', 'custom_display_number'], ['Memo', 'memo'], ['Created At', 'created_at']
-    ];
-    const rows = [columns.map(([label]) => label), ...orders.map((order, index) => {
-      const formatDate = (dateString) => {
-        const date = new Date(dateString);
-        const yy = String(date.getFullYear()).slice(-2);
-        const mm = String(date.getMonth() + 1).padStart(2, '0');
-        const dd = String(date.getDate()).padStart(2, '0');
-        const hh = String(date.getHours()).padStart(2, '0');
-        const mins = String(date.getMinutes()).padStart(2, '0');
-        const ss = String(date.getSeconds()).padStart(2, '0');
-        return `${yy}-${mm}-${dd} ${hh}:${mins}:${ss}`;
-      };
-      return columns.map(([, key]) => {
-        if (key === null) return index + 1;
-        if (key === 'created_at') return formatDate(order[key]);
-        return order[key] == null ? '' : String(order[key]);
-      });
-    })];
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Orders');
-    XLSX.writeFile(workbook, 'SapporoCommunity-shirt-orders.xlsx');
-  } catch (error) {
-    status.textContent = `Export failed: ${error.message}`;
-  } finally {
-    button.disabled = false;
-  }
-});
+    const status = document.querySelector('#exportOrdersMessage');
+    button.disabled = true;
+    status.textContent = '';
+    try {
+      if (!window.XLSX) throw new Error('Excel export is unavailable. Please check your connection and try again.');
+      const orders = [];
+      const pageSize = 500;
+      let total;
+      do {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/orders?delete_flag=eq.false&select=order_id,name,parent_order_id,relationship,size_category,size,sleeve_type,custom_display_number,custom_display_name,memo,created_at&order=created_at.desc,order_id.desc&limit=${pageSize}&offset=${orders.length}`, {
+          headers: {...SUPABASE_HEADERS, Prefer: 'count=exact'}
+        });
+        if (!response.ok) throw new Error(await readResponseMessage(response));
+        const range = response.headers.get('Content-Range');
+        const count = range && range.match(/\/(\d+)$/);
+        if (!count) throw new Error('Could not determine the total number of orders.');
+        total = Number(count[1]);
+        const page = await response.json();
+        if (!Array.isArray(page) || (!page.length && orders.length < total)) {
+          throw new Error('Could not load all orders for export.');
+        }
+        orders.push(...page);
+      } while (orders.length < total);
+
+      const columns = [
+        ['No.', null], ['Ordered By', 'name'], ['Size Type', 'size_category'], ['Size', 'size'],
+        ['Sleeve Type', 'sleeve_type'], ['Custom Name', 'custom_display_name'],
+        ['Cstom Number', 'custom_display_number'], ['Memo', 'memo'], ['Created At', 'created_at']
+      ];
+      const rows = [columns.map(([label]) => label), ...orders.map((order, index) => {
+        const formatDate = (dateString) => {
+          const date = new Date(dateString);
+          const yy = String(date.getFullYear()).slice(-2);
+          const mm = String(date.getMonth() + 1).padStart(2, '0');
+          const dd = String(date.getDate()).padStart(2, '0');
+          const hh = String(date.getHours()).padStart(2, '0');
+          const mins = String(date.getMinutes()).padStart(2, '0');
+          const ss = String(date.getSeconds()).padStart(2, '0');
+          return `${yy}-${mm}-${dd} ${hh}:${mins}:${ss}`;
+        };
+        return columns.map(([, key]) => {
+          if (key === null) return index + 1;
+          if (key === 'created_at') return formatDate(order[key]);
+          return order[key] == null ? '' : String(order[key]);
+        });
+      })];
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Orders');
+      XLSX.writeFile(workbook, 'SapporoCommunity-shirt-orders.xlsx');
+    } catch (error) {
+      status.textContent = `Export failed: ${error.message}`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
 
 async function loadOrderedList() {
   const grid = document.querySelector('#orderedGrid');

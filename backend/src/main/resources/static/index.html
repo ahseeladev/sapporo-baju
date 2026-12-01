@@ -115,7 +115,8 @@
   <dialog id="exportPasswordDialog" aria-labelledby="exportPasswordTitle">
     <h2 id="exportPasswordTitle">Enter Password</h2>
     <form method="dialog" class="export-password-form">
-      <input type="password" id="exportPassword" placeholder="Enter password" required autofocus>
+      <input type="password" id="exportPassword" placeholder="Enter password" required autofocus autocomplete="new-password">
+      <p id="exportPasswordError" class="edit-code-message" style="color: #be123c; display: none; margin: 0 0 10px 0;"></p>
       <div class="order-edit-actions">
         <button type="submit" value="cancel" class="cancel-order-button">Cancel</button>
         <button type="submit" value="confirm" class="save-order-button">Export</button>
@@ -123,6 +124,6 @@
     </form>
   </dialog>
   <script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
-  <script src="app.js?v=54"></script>
+  <script src="app.js?v=58"></script>
 </body>
 </html>
