@@ -21,13 +21,13 @@ function addItem(values = {}) {
   row.dataset.shirt = itemsContainer.children.length + 1;
   row.innerHTML = `
     <button type="button" class="remove-item" title="Remove shirt" aria-label="Remove shirt">×</button>
-    <label>Name<input class="member-name" maxlength="100" value="${values.name || ''}" placeholder="Ordered by"></label>
+    <label>Name<input class="member-name" maxlength="100" pattern=".*\\S.*" title="Enter a name" required value="${values.name || ''}" placeholder="Ordered by"></label>
     <label>Size type<select class="size-category" required><option value="">Select</option><option value="Adult" ${values.sizeCategory === 'Adult' ? 'selected' : ''}>Adult (Unisex)</option><option value="Muslimah" ${values.sizeCategory === 'Muslimah' ? 'selected' : ''}>Adult (Muslimah)</option><option value="Kid" ${values.sizeCategory === 'Kid' ? 'selected' : ''}>Kids (Unisex)</option></select></label>
     <label>Size<select class="size" required></select></label>
     <label class="sleeve-field">Sleeve type<select class="sleeve-type"><option value="">Select</option><option value="Short Sleeve">Short Sleeve</option><option value="Long Sleeve">Long Sleeve</option></select></label>
-    <label>Custom Number<input class="shirt-number" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" value="${values.shirtNumber || ''}" placeholder="e.g.00 (2digits)"></label>
-    <label>Custom Name<input class="custom-name" type="text" maxlength="10" pattern="[A-Z0-9]{1,10}" value="${values.customName || ''}" placeholder="e.g. ALEESHA"></label>
-    <label>Memo<input class="item-memo" maxlength="255" value="${values.memo || ''}" placeholder="Order note"></label>`;
+    <label>Custom Number<input class="shirt-number" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" required value="${values.shirtNumber || ''}" placeholder="e.g.00 (2digits)"></label>
+    <label>Custom Name<input class="custom-name" type="text" maxlength="10" pattern="[A-Z0-9]{1,10}" required value="${values.customName || ''}" placeholder="e.g. ALEESHA"></label>
+    <label>Memo (optional)<input class="item-memo" maxlength="255" value="${values.memo || ''}" placeholder="Order note"></label>`;
   row.querySelector('.remove-item').addEventListener('click', () => { if (itemsContainer.children.length > 1) { row.remove(); updateCount(); } });
   itemsContainer.appendChild(row);
 
@@ -426,7 +426,14 @@ function openEditDeleteModal(orderId) {
 
   const deleteButton = document.querySelector('#deleteOrderButton');
   deleteButton.onclick = async () => {
-    if (!confirm('Delete this order?')) return;
+    const confirmDialog = document.querySelector('#deleteConfirmDialog');
+    confirmDialog.returnValue = '';
+    const confirmed = await new Promise(resolve => {
+      confirmDialog.addEventListener('close', () => resolve(confirmDialog.returnValue === 'delete'), {once: true});
+      confirmDialog.showModal();
+    });
+    if (!confirmed) return;
+    deleteButton.disabled = true;
     let audioContext = null;
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -493,6 +500,8 @@ function openEditDeleteModal(orderId) {
       if (audioContext && audioContext.state !== 'closed') audioContext.close().catch(() => {});
       message.textContent = error.message || 'Failed to delete order';
       message.style.color = '#be123c';
+    } finally {
+      deleteButton.disabled = false;
     }
   };
 }
@@ -514,6 +523,7 @@ document.querySelector('#closeOrderEdit')?.addEventListener('click', () => {
 
 document.querySelectorAll('dialog').forEach(dialog => {
   dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
     const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
     if (!inside) dialog.close();
