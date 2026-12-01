@@ -112,6 +112,16 @@
       <button type="submit" value="delete" class="delete-order-button">Delete order</button>
     </form>
   </dialog>
+  <dialog id="exportPasswordDialog" aria-labelledby="exportPasswordTitle">
+    <h2 id="exportPasswordTitle">Enter Password</h2>
+    <form method="dialog" class="export-password-form">
+      <input type="password" id="exportPassword" placeholder="Enter password" required autofocus>
+      <div class="order-edit-actions">
+        <button type="submit" value="cancel" class="cancel-order-button">Cancel</button>
+        <button type="submit" value="confirm" class="save-order-button">Export</button>
+      </div>
+    </form>
+  </dialog>
   <script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
   <script src="app.js?v=54"></script>
 </body>

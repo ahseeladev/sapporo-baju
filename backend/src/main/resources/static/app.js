@@ -277,6 +277,25 @@ carouselTrack?.addEventListener('click', event => {
 addItem();
 
 document.querySelector('#exportOrdersButton').addEventListener('click', async event => {
+  const passwordDialog = document.querySelector('#exportPasswordDialog');
+  const passwordInput = document.querySelector('#exportPassword');
+  const EXPORT_PASSWORD = '1234';
+
+  passwordInput.value = '';
+  const dialogResult = await new Promise(resolve => {
+    passwordDialog.addEventListener('close', () => resolve(passwordDialog.returnValue), { once: true });
+    passwordDialog.showModal();
+  });
+
+  if (dialogResult !== 'confirm') {
+    return;
+  }
+
+  if (passwordInput.value !== EXPORT_PASSWORD) {
+    document.querySelector('#exportOrdersMessage').textContent = 'Invalid password. Export cancelled.';
+    return;
+  }
+
   const button = event.currentTarget;
   const status = document.querySelector('#exportOrdersMessage');
   button.disabled = true;
