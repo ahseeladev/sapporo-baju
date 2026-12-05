@@ -38,8 +38,8 @@ function addItem(values = {}) {
   const sleeveField = row.querySelector('.sleeve-field');
   const sleeveSelect = row.querySelector('.sleeve-type');
   sleeveSelect.value = values.sleeveType || '';
-  const adultSizes = ['XS','S','M','L','L42','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','9XL','10XL'];
-  const kidSizes = ['24','26','28','30','34','36'];
+  const adultSizes = ['XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','9XL','10XL'];
+  const kidSizes = ['24','26','28','30','32','34','36'];
 
   function updateSizeOptions() {
     const sizes = sizeCategorySelect.value === 'Kid' ? kidSizes : adultSizes;
