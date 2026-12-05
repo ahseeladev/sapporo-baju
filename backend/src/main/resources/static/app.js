@@ -397,6 +397,10 @@ if (!exportButton) {
 async function loadOrderedList() {
   const grid = document.querySelector('#orderedGrid');
   const count = document.querySelector('#ordered-count');
+  const progress = document.querySelector('#orderProgress');
+  const progressText = document.querySelector('#orderProgressText');
+  const progressTrack = document.querySelector('.order-progress-track');
+  const progressFill = document.querySelector('.order-progress-fill');
   if (!grid) return;
 
   try {
@@ -407,6 +411,12 @@ async function loadOrderedList() {
     const orders = await response.json();
 
     count.textContent = `${orders.length} ${orders.length === 1 ? 'order' : 'orders'}`;
+    progress.value = Math.min(orders.length, progress.max);
+    progress.hidden = false;
+    progressTrack.hidden = false;
+    progressFill.style.width = `${progress.value / progress.max * 100}%`;
+    progressFill.classList.add('is-loaded');
+    progressText.textContent = `${orders.length} / ${progress.max} orders goal 😊`;
     grid.innerHTML = orders.map((order, index) => `
       <article class="ordered-card ${String(order.size_category).toLowerCase() === 'kid' ? 'kid-order' : 'adult-order'} ${String(order.order_id) === newestOrderId ? 'new-order-card' : ''}" data-order-id="${escapeHtml(order.order_id)}" data-parent-id="${escapeHtml(order.parent_order_id || '')}" data-name="${escapeHtml(order.name)}" data-size-category="${escapeHtml(order.size_category)}" data-size="${escapeHtml(order.size)}" data-sleeve-type="${escapeHtml(order.sleeve_type || '')}" data-display-number="${escapeHtml(order.custom_display_number || '')}" data-display-name="${escapeHtml(order.custom_display_name || '')}">
         ${String(order.order_id) === newestOrderId ? '<span class="new-order-badge">NEW</span>' : ''}
@@ -435,6 +445,11 @@ async function loadOrderedList() {
     });
   } catch (error) {
     count.textContent = '0 orders';
+    progress.hidden = true;
+    progressTrack.hidden = true;
+    progressFill.classList.remove('is-loaded');
+    progressFill.style.width = '0%';
+    progressText.textContent = 'Order progress unavailable';
     grid.innerHTML = `<p class="ordered-loading">Could not load orders: ${escapeHtml(error.message)}</p>`;
   }
 }

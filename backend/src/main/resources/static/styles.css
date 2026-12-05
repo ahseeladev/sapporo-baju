@@ -229,6 +229,67 @@ body {
   font-family: Georgia, serif;
   font-size: 38px;
 }
+.ordered-list-section .section-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ordered-list-section .section-heading > div:first-child {
+  display: contents;
+}
+.ordered-list-section .section-heading > div:first-child > p,
+.order-progress {
+  grid-column: 1 / -1;
+}
+.order-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.order-progress progress {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+.order-progress-track {
+  flex: 0 0 50%;
+  width: 50%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e0d4e9;
+}
+.order-progress-track[hidden] {
+  display: none;
+}
+.order-progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--red);
+  border-radius: 999px;
+  transition: width 0.8s ease;
+}
+.order-progress-fill.is-loaded {
+  transform-origin: left;
+  animation: order-progress-fill 0.8s ease-out;
+}
+@keyframes order-progress-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-progress-fill,
+  .order-progress-fill.is-loaded {
+    animation: none;
+    transition: none;
+  }
+}
 .section-heading > span,
 .ordered-list-actions #ordered-count {
   background: #fff1f3;
