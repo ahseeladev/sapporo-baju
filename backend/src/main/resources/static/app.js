@@ -416,7 +416,7 @@ async function loadOrderedList() {
     progressTrack.hidden = false;
     progressFill.style.width = `${progress.value / progress.max * 100}%`;
     progressFill.classList.add('is-loaded');
-    progressText.textContent = `${orders.length} / ${progress.max} orders goal 😊`;
+    progressText.textContent = `${Math.round(orders.length / progress.max * 100)}% of target 😊`;
     grid.innerHTML = orders.map((order, index) => `
       <article class="ordered-card ${String(order.size_category).toLowerCase() === 'kid' ? 'kid-order' : 'adult-order'} ${String(order.order_id) === newestOrderId ? 'new-order-card' : ''}" data-order-id="${escapeHtml(order.order_id)}" data-parent-id="${escapeHtml(order.parent_order_id || '')}" data-name="${escapeHtml(order.name)}" data-size-category="${escapeHtml(order.size_category)}" data-size="${escapeHtml(order.size)}" data-sleeve-type="${escapeHtml(order.sleeve_type || '')}" data-display-number="${escapeHtml(order.custom_display_number || '')}" data-display-name="${escapeHtml(order.custom_display_name || '')}">
         ${String(order.order_id) === newestOrderId ? '<span class="new-order-badge">NEW</span>' : ''}
