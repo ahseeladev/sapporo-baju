@@ -16,7 +16,7 @@ body {
     Arial,
     sans-serif;
   color: var(--ink);
-  background: #d7c8e8;
+  background: #b8e4de;
 }
 .topbar {
   height: 74px;
@@ -25,7 +25,7 @@ body {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgba(23, 32, 51, 0.08);
-  background: rgba(247, 245, 241, 0.96);
+  background: rgba(255, 255, 255, 0.96);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -206,7 +206,7 @@ body {
 .order-section {
   max-width: 1180px;
   margin: 0 auto 80px;
-  background: #eee5f7;
+  background: #f0faf8;
   border-radius: 24px;
   padding: 38px;
 }
