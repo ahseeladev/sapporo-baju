@@ -12,6 +12,9 @@ const itemCount = document.querySelector('#item-count');
 const form = document.querySelector('#orderForm');
 const message = document.querySelector('#message');
 
+// Set to false to reopen the order period.
+const ORDER_PERIOD_CLOSED = true;
+
 let newestOrderId = null;
 let newestOrderTimer = null;
 
@@ -87,10 +90,24 @@ function updateCount() {
 
 function updateSubmitButtonState() {
   const submitButton = document.querySelector('.submit-button');
-  submitButton.disabled = !form.checkValidity();
+  submitButton.disabled = ORDER_PERIOD_CLOSED || !form.checkValidity();
+}
+
+function applyOrderPeriodClosed() {
+  if (!ORDER_PERIOD_CLOSED) return;
+  const section = document.querySelector('#order-form');
+  section.classList.add('order-closed');
+  form.querySelectorAll('input, select, button').forEach(control => { control.disabled = true; });
+  const heading = section.querySelector('h2');
+  if (heading) heading.textContent = 'Pre-order period has ended';
+  message.textContent = 'The order period has ended. Thank you for your orders!';
+  document.querySelectorAll('.ordered-edit-button').forEach(button => { button.disabled = true; });
 }
 
 document.querySelector('#addItem').addEventListener('click', () => addItem());
+form.addEventListener('submit', event => {
+  if (ORDER_PERIOD_CLOSED) { event.preventDefault(); event.stopImmediatePropagation(); }
+});
 
 function celebrateOrder() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -275,6 +292,7 @@ carouselTrack?.addEventListener('click', event => {
 });
 
 addItem();
+applyOrderPeriodClosed();
 
 const exportButton = document.querySelector('#exportOrdersButton');
 if (!exportButton) {
@@ -404,7 +422,7 @@ async function loadOrderedList() {
   if (!grid) return;
 
   try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/ordered_shirt_list?select=order_id,name,parent_order_id,size_category,size,sleeve_type,custom_display_number,custom_display_name,relationship,created_at&order=created_at.desc`, {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/ordered_shirt_list?select=order_id,name,parent_order_id,size_category,size,sleeve_type,custom_display_number,custom_display_name,relationship,created_at,payment_status&order=created_at.desc`, {
       headers: SUPABASE_HEADERS
     });
     if (!response.ok) throw new Error(await response.text());
@@ -417,24 +435,39 @@ async function loadOrderedList() {
     progressFill.style.width = `${progress.value / progress.max * 100}%`;
     progressFill.classList.add('is-loaded');
     progressText.textContent = `${Math.round(orders.length / progress.max * 100)}% of target 😊`;
+    const paidCount = orders.filter(order => order.payment_status === 'confirmed').length;
+    const paidPercent = orders.length ? Math.round(paidCount / orders.length * 100) : 0;
+    const paymentFill = document.querySelector('.payment-progress-fill');
+    paymentFill.style.width = `${paidPercent}%`;
+    paymentFill.classList.add('is-loaded');
+    document.querySelector('#paymentProgressText').textContent = `${paidPercent}% paid 💸💸💸`;
     grid.innerHTML = orders.map((order, index) => `
       <article class="ordered-card ${String(order.size_category).toLowerCase() === 'kid' ? 'kid-order' : 'adult-order'} ${String(order.order_id) === newestOrderId ? 'new-order-card' : ''}" data-order-id="${escapeHtml(order.order_id)}" data-parent-id="${escapeHtml(order.parent_order_id || '')}" data-name="${escapeHtml(order.name)}" data-size-category="${escapeHtml(order.size_category)}" data-size="${escapeHtml(order.size)}" data-sleeve-type="${escapeHtml(order.sleeve_type || '')}" data-display-number="${escapeHtml(order.custom_display_number || '')}" data-display-name="${escapeHtml(order.custom_display_name || '')}">
         ${String(order.order_id) === newestOrderId ? '<span class="new-order-badge">NEW</span>' : ''}
         <div class="ordered-card-display">
+          <div class="ordered-details-wrap">
           <dl class="ordered-card-details">
             <div><dt>Ordered By</dt><dd>${escapeHtml(order.name)}</dd></div>
             <div><dt>Order Date</dt><dd>${order.created_at ? escapeHtml(new Date(order.created_at).toLocaleDateString()) : '-'}</dd></div>
             <div><dt>Order Details</dt><dd>${escapeHtml([order.size_category, order.size, order.sleeve_type].filter(Boolean).join('・'))}</dd></div>
           </dl>
+          ${order.payment_status === 'confirmed' ? '<span class="paid-stamp" aria-label="Paid">PAID</span>' : ''}
+          </div>
           <div class="ordered-custom-print" aria-label="Custom shirt print">
             <span class="ordered-custom-name">${escapeHtml(order.custom_display_name || '-')}</span>
             <strong class="ordered-custom-number">${escapeHtml(order.custom_display_number || '-')}</strong>
           </div>
         </div>
         <button type="button" class="ordered-edit-button" data-order-id="${escapeHtml(order.order_id)}">Edit / Delete</button>
+        ${paymentActionsHtml(order)}
       </article>
     `).join('') || '<p class="ordered-loading">No orders yet</p>';
+    renderPaymentSummary(orders);
+    grid.querySelectorAll('[data-payment-action]').forEach(button => {
+      button.addEventListener('click', () => handlePaymentAction(button));
+    });
 
+    if (ORDER_PERIOD_CLOSED) grid.querySelectorAll('.ordered-edit-button').forEach(button => { button.disabled = true; });
     grid.querySelectorAll('.ordered-card').forEach(card => {
       const editButton = card.querySelector('.ordered-edit-button');
       const orderId = card.dataset.orderId;
@@ -450,9 +483,143 @@ async function loadOrderedList() {
     progressFill.classList.remove('is-loaded');
     progressFill.style.width = '0%';
     progressText.textContent = 'Order progress unavailable';
+    document.querySelector('.payment-progress-fill').style.width = '0%';
+    document.querySelector('#paymentProgressText').textContent = 'Payment progress unavailable';
     grid.innerHTML = `<p class="ordered-loading">Could not load orders: ${escapeHtml(error.message)}</p>`;
   }
 }
+
+let paymentAdminPassword = null;
+
+function orderPrice(order) {
+  return String(order.size_category).toLowerCase() === 'kid' ? 1500 : 2000;
+}
+
+function paymentActionsHtml(order) {
+  const id = escapeHtml(order.order_id);
+  const status = order.payment_status || 'unpaid';
+  const tag = status === 'pending' ? '<span class="pending-tag">Awaiting admin check</span>' : '';
+  if (paymentAdminPassword) {
+    const amount = `¥${orderPrice(order).toLocaleString()}`;
+    if (status === 'confirmed') return `<div class="payment-actions"><button type="button" class="payment-button danger" data-payment-action="unconfirm" data-order-id="${id}">Undo confirmed</button></div>`;
+    return `${tag}<div class="payment-actions two"><button type="button" class="payment-button primary" data-payment-action="confirm" data-order-id="${id}">Confirm ${amount}</button>${status === 'pending' ? `<button type="button" class="payment-button danger" data-payment-action="reject" data-order-id="${id}">Reject</button>` : '<span></span>'}</div>`;
+  }
+  if (status === 'confirmed') return '';
+  if (status === 'pending') return `${tag}<div class="payment-actions"><button type="button" class="payment-button" data-payment-action="unmark" data-order-id="${id}">Undo "I've paid"</button></div>`;
+  return `<p class="amount-due">Amount ¥${orderPrice(order).toLocaleString()}</p><div class="payment-actions"><button type="button" class="payment-button primary" data-payment-action="mark" data-order-id="${id}">I've paid</button></div>`;
+}
+
+document.querySelectorAll('.copy-account-button').forEach(button => button.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(button.dataset.copy);
+    button.textContent = 'Copied';
+  } catch (_error) {
+    button.textContent = 'Copy failed';
+  }
+  setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+}));
+
+function renderPaymentSummary(orders) {
+  const summary = document.querySelector('#paymentSummary');
+  const adminButton = document.querySelector('#paymentAdminButton');
+  adminButton.classList.toggle('active', Boolean(paymentAdminPassword));
+  adminButton.textContent = paymentAdminPassword ? 'Exit admin' : 'Admin';
+  summary.hidden = !paymentAdminPassword;
+  if (!paymentAdminPassword) return;
+  const totals = {confirmed: [0, 0], pending: [0, 0], unpaid: [0, 0]};
+  orders.forEach(order => {
+    const entry = totals[order.payment_status] || totals.unpaid;
+    entry[0] += 1;
+    entry[1] += orderPrice(order);
+  });
+  const format = ([count, amount]) => `${count} (¥${amount.toLocaleString()})`;
+  summary.textContent = `Collected: ${format(totals.confirmed)} · Awaiting check: ${format(totals.pending)} · Unpaid: ${format(totals.unpaid)}`;
+}
+
+function promptInput({title, label, placeholder = '', type = 'text', validate}) {
+  const dialog = document.querySelector('#paymentPromptDialog');
+  const form = document.querySelector('#paymentPromptForm');
+  const input = document.querySelector('#paymentPromptInput');
+  const error = document.querySelector('#paymentPromptError');
+  document.querySelector('#paymentPromptTitle').textContent = title;
+  input.type = type;
+  input.placeholder = placeholder || label;
+  input.value = '';
+  error.textContent = '';
+  return new Promise(resolve => {
+    const cleanup = () => {
+      form.removeEventListener('submit', onSubmit);
+      document.querySelector('#paymentPromptCancel').removeEventListener('click', onCancel);
+      dialog.removeEventListener('close', onCancel);
+    };
+    const onSubmit = async event => {
+      event.preventDefault();
+      const message = validate ? await validate(input.value) : '';
+      if (message) { error.textContent = message; return; }
+      cleanup();
+      const value = input.value;
+      dialog.close();
+      resolve(value);
+    };
+    const onCancel = () => {
+      cleanup();
+      if (dialog.open) dialog.close();
+      resolve(null);
+    };
+    form.addEventListener('submit', onSubmit);
+    document.querySelector('#paymentPromptCancel').addEventListener('click', onCancel);
+    dialog.addEventListener('close', onCancel);
+    dialog.showModal();
+    input.focus();
+  });
+}
+
+async function callRpc(name, body) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: SUPABASE_HEADERS,
+    body: JSON.stringify(body)
+  });
+  if (!response.ok) throw new Error(await readResponseMessage(response));
+  return response.json();
+}
+
+async function handlePaymentAction(button) {
+  const action = button.dataset.paymentAction;
+  const orderId = Number(button.dataset.orderId);
+  const exportMessage = document.querySelector('#exportOrdersMessage');
+  exportMessage.textContent = '';
+  try {
+    if (action === 'mark' || action === 'unmark') {
+      await callRpc('set_order_paid_mark', {order_id_input: orderId, paid: action === 'mark'});
+    } else {
+      const status = {confirm: 'confirmed', reject: 'unpaid', unconfirm: 'pending'}[action];
+      await callRpc('set_order_payment_status', {order_id_input: orderId, status_input: status, password_input: paymentAdminPassword});
+    }
+    await loadOrderedList();
+  } catch (error) {
+    exportMessage.textContent = `Payment update failed: ${error.message}`;
+  }
+}
+
+document.querySelector('#paymentAdminButton').addEventListener('click', async () => {
+  if (paymentAdminPassword) {
+    paymentAdminPassword = null;
+  } else {
+    const password = await promptInput({
+      title: 'Admin password',
+      label: 'Enter password',
+      type: 'password',
+      validate: async value => {
+        try { return (await callRpc('check_payment_admin', {password_input: value})) ? '' : 'Invalid password. Please try again.'; }
+        catch (error) { return error.message; }
+      }
+    });
+    if (password === null) return;
+    paymentAdminPassword = password;
+  }
+  await loadOrderedList();
+});
 
 function escapeHtml(value) {
   const element = document.createElement('div');

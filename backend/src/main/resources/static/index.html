@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sapporo Community Shirt Pre-order</title>
   <link rel="stylesheet" href="styles.css?v=38">
-  <link rel="stylesheet" href="form-polish.css?v=39">
+  <link rel="stylesheet" href="form-polish.css?v=54">
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="brand-mark">S</span><span>Malaysian in SAPPORO</span></div><a href="#order-form">Pre-order</a></header>
+  <header class="topbar"><div class="brand"><span class="brand-mark">S</span><span>Malaysian in SAPPORO</span></div><a href="#ordered-list">Pay</a></header>
   <main>
     <section class="hero">
       <div class="preview">
@@ -70,16 +70,49 @@
             <span class="order-progress-track" aria-hidden="true"><span class="order-progress-fill"></span></span>
             <span id="orderProgressText">Loading progress...</span>
           </div>
+          <div class="order-progress payment-progress">
+            <span class="order-progress-track" aria-hidden="true"><span class="payment-progress-fill"></span></span>
+            <span id="paymentProgressText">Loading payments...</span>
+          </div>
           <h2>Ordered list</h2>
         </div>
         <div class="ordered-list-actions">
           <span id="ordered-count">0 orders</span>
+          <button type="button" id="paymentAdminButton" class="payment-admin-button" aria-label="Payment admin" title="Payment admin">Admin</button>
           <button type="button" id="exportOrdersButton" class="export-orders-button" aria-label="Export orders to Excel" title="Export orders to Excel">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 17v3h14v-3"/></svg>
           </button>
         </div>
       </div>
       <p id="exportOrdersMessage" class="export-orders-message" role="status"></p>
+      <p id="paymentSummary" class="payment-summary" role="status" hidden></p>
+      <div class="bank-info" id="bankInfo">
+        <div class="bank-info-heading"><strong>How to pay</strong><span>Choose one method</span></div>
+        <div class="bank-methods">
+          <section class="bank-card">
+            <h3><img class="bank-flag" src="assets/flag_jp.svg" alt="Japan"> Japan Post Bank <small>ゆうちょ銀行</small></h3>
+            <dl>
+              <div><dt>Bank</dt><dd>郵貯銀行</dd></div>
+              <div><dt>Branch</dt><dd>一二八店</dd></div>
+              <div><dt>Account type</dt><dd>普通</dd></div>
+              <div><dt>Account number</dt><dd>2414221<button type="button" class="copy-account-button" data-copy="2414221">Copy</button></dd></div>
+              <div><dt>Account holder</dt><dd>モハマドシャフィック　ビンハスプラ</dd></div>
+              <div><dt>記号・番号</dt><dd>11280-24142211<button type="button" class="copy-account-button" data-copy="11280-24142211">Copy</button></dd></div>
+              <div><dt>Reference</dt><dd>your CUSTOMNAME_NUMBER (e.g. ALEESHA_24)</dd></div>
+            </dl>
+          </section>
+          <section class="bank-card">
+            <h3><img class="bank-flag" src="assets/flag_my.svg" alt="Malaysia"> Malayan Banking Berhad</h3>
+            <dl>
+              <div><dt>Bank</dt><dd>Maybank</dd></div>
+              <div><dt>Account number</dt><dd>162263537386<button type="button" class="copy-account-button" data-copy="162263537386">Copy</button></dd></div>
+              <div><dt>Account holder</dt><dd>Mohamad Syafiq bin Haspulah</dd></div>
+              <div><dt>Reference</dt><dd>your CUSTOMNAME_NUMBER (e.g. ALEESHA_24)</dd></div>
+            </dl>
+          </section>
+        </div>
+        <div class="bank-note"><span class="bank-note-icon" aria-hidden="true">!</span><p>Transfer the amount shown on your card, then press <b>I've paid</b>. The admin will confirm once the money is received.</p></div>
+      </div>
       <div class="ordered-grid" id="orderedGrid">
         <p class="ordered-loading">Loading orders...</p>
       </div>
@@ -137,7 +170,18 @@
       </div>
     </form>
   </dialog>
+  <dialog id="paymentPromptDialog" aria-labelledby="paymentPromptTitle">
+    <h2 id="paymentPromptTitle"></h2>
+    <form method="dialog" class="export-password-form" id="paymentPromptForm">
+      <label id="paymentPromptLabel"><input id="paymentPromptInput" autocomplete="off"></label>
+      <p id="paymentPromptError" class="edit-code-message" style="color: #be123c; margin: 0;"></p>
+      <div class="order-edit-actions">
+        <button type="button" class="cancel-order-button" id="paymentPromptCancel">Cancel</button>
+        <button type="submit" class="save-order-button">OK</button>
+      </div>
+    </form>
+  </dialog>
   <script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
-  <script src="app.js?v=65"></script>
+  <script src="app.js?v=74"></script>
 </body>
 </html>
