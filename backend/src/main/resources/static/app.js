@@ -364,7 +364,7 @@ if (!exportButton) {
       const pageSize = 500;
       let total;
       do {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/orders?delete_flag=eq.false&select=order_id,name,parent_order_id,relationship,size_category,size,sleeve_type,custom_display_number,custom_display_name,memo,created_at&order=created_at.desc,order_id.desc&limit=${pageSize}&offset=${orders.length}`, {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/orders?delete_flag=eq.false&select=order_id,name,parent_order_id,relationship,size_category,size,sleeve_type,custom_display_number,custom_display_name,memo,payment_status,created_at&order=created_at.desc,order_id.desc&limit=${pageSize}&offset=${orders.length}`, {
           headers: {...SUPABASE_HEADERS, Prefer: 'count=exact'}
         });
         if (!response.ok) throw new Error(await readResponseMessage(response));
@@ -382,7 +382,8 @@ if (!exportButton) {
       const columns = [
         ['No.', null], ['Ordered By', 'name'], ['Size Type', 'size_category'], ['Size', 'size'],
         ['Sleeve Type', 'sleeve_type'], ['Custom Name', 'custom_display_name'],
-        ['Cstom Number', 'custom_display_number'], ['Memo', 'memo'], ['Created At', 'created_at']
+        ['Custom Number', 'custom_display_number'], ['Memo', 'memo'],
+        ['Payment Status', 'payment_status'], ['Payment Amount', 'payment_amount'], ['Created At', 'created_at']
       ];
       const rows = [columns.map(([label]) => label), ...orders.map((order, index) => {
         const formatDate = (dateString) => {
@@ -398,6 +399,13 @@ if (!exportButton) {
         return columns.map(([, key]) => {
           if (key === null) return index + 1;
           if (key === 'created_at') return formatDate(order[key]);
+          if (key === 'payment_status') {
+            const status = String(order[key] || 'unpaid');
+            return status === 'confirmed' ? 'Confirmed' : status === 'pending' ? 'Pending' : 'Unpaid';
+          }
+          if (key === 'payment_amount') {
+            return String(order.size_category).toLowerCase() === 'kid' ? 1500 : 2000;
+          }
           return order[key] == null ? '' : String(order[key]);
         });
       })];

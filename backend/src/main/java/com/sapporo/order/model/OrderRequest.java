@@ -37,6 +37,7 @@ public class OrderRequest {
     private String size;
 
     private String sleeveType;
+    private String paymentStatus;
 
     public Long getOrderId() { return orderId; }
     public void setOrderId(Long orderId) { this.orderId = orderId; }
@@ -64,4 +65,6 @@ public class OrderRequest {
     public void setSize(String size) { this.size = size; }
     public String getSleeveType() { return sleeveType; }
     public void setSleeveType(String sleeveType) { this.sleeveType = sleeveType; }
+    public String getPaymentStatus() { return paymentStatus; }
+    public void setPaymentStatus(String paymentStatus) { this.paymentStatus = paymentStatus; }
 }

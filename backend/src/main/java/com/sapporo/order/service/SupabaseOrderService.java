@@ -262,6 +262,7 @@ public class SupabaseOrderService {
         order.setCustomDisplayNumber(stringValue(row.get("custom_display_number")));
         order.setCustomDisplayName(stringValue(row.get("custom_display_name")));
         order.setMemo(stringValue(row.get("memo")));
+        order.setPaymentStatus(stringValue(row.get("payment_status")));
         Object deleteFlag = row.get("delete_flag");
         order.setDeleteFlag(deleteFlag instanceof Boolean ? (Boolean) deleteFlag : false);
         Object createdAt = row.get("created_at");

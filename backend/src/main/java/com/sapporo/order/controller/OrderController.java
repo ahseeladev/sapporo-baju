@@ -84,8 +84,11 @@ public class OrderController {
     @GetMapping("/export.csv")
     public ResponseEntity<String> exportCsv() {
         try {
-            StringBuilder csv = new StringBuilder("Order ID,Name,Parent Order ID,Relationship,Size Category,Size,Sleeve Type,Custom Display Number,Custom Display Name,Memo,Created At\n");
+            StringBuilder csv = new StringBuilder("Order ID,Name,Parent Order ID,Relationship,Size Category,Size,Sleeve Type,Custom Display Number,Custom Display Name,Memo,Payment Status,Payment Amount,Created At\n");
             for (OrderRequest order : service.findAll()) {
+                String paymentStatus = order.getPaymentStatus() == null ? "unpaid" : order.getPaymentStatus();
+                String paymentStatusLabel = "confirmed".equals(paymentStatus) ? "Confirmed" : "pending".equals(paymentStatus) ? "Pending" : "Unpaid";
+                int paymentAmount = "kid".equalsIgnoreCase(order.getSizeCategory()) ? 1500 : 2000;
                 csv.append(order.getOrderId()).append(',')
                     .append(csvValue(order.getName())).append(',')
                     .append(order.getParentOrderId() == null ? "" : order.getParentOrderId()).append(',')
@@ -96,6 +99,8 @@ public class OrderController {
                     .append(csvValue(order.getCustomDisplayNumber())).append(',')
                     .append(csvValue(order.getCustomDisplayName())).append(',')
                     .append(csvValue(order.getMemo())).append(',')
+                    .append(paymentStatusLabel).append(',')
+                    .append(paymentAmount).append(',')
                     .append(order.getCreatedAt()).append('\n');
             }
             return ResponseEntity.ok()
